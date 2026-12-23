@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bloxd.io Gratis Cape Generator</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #12141d;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    .kaart {
+      background-color: #1e2230;
+      padding: 30px;
+      border-radius: 14px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+      max-width: 520px;
+      width: 100%;
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 24px;
+      color: #ffcc00;
+      text-align: center;
+    }
+    p.uitleg {
+      font-size: 14px;
+      color: #b0b8d1;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 16px;
+      border-radius: 8px;
+      border: none;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+    input, select {
+      background-color: #2b3044;
+      color: #ffffff;
+    }
+    button {
+      background-color: #ffcc00;
+      color: #12141d;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background-color: #e6b800;
+    }
+    button.kopieer {
+      background-color: #28a745;
+      color: #ffffff;
+      margin-top: 8px;
+    }
+    button.kopieer:hover {
+      background-color: #218838;
+    }
+    textarea {
+      width: 100%;
+      height: 210px;
+      background-color: #0d0f17;
+      color: #00ff88;
+      border: 1px solid #2b3044;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: monospace;
+      font-size: 13px;
+      box-sizing: border-box;
+      resize: vertical;
+    }
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: #7c85a2;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="kaart">
+  <h1>Bloxd.io Cape Generator</h1>
+  <p class="uitleg">Kies je stijl, genereer de code en gebruik hem in je eigen Bloxd.io wereld.</p>
+
+  <label for="typeCode">Waar wil je de code plakken?</label>
+  <select id="typeCode" onchange="toggleNaamVeld()">
+    <option value="world">World Code (F8 - automatisch bij joinen)</option>
+    <option value="block">Code Block (klikken op het blok in-game)</option>
+  </select>
+
+  <div id="naamGroep">
+    <label for="naam">Jouw Bloxd.io naam (exact met hoofdletters):</label>
+    <input type="text" id="naam" placeholder="Bijv. Speler123">
+  </div>
+
+  <label for="capeKeuze">Kies je Cape & Rank:</label>
+  <select id="capeKeuze">
+    <option value="super">Super Cape (Geel) + Super Badge</option>
+    <option value="youtuber">YouTuber Cape (Rood) + YouTube Badge</option>
+    <option value="wit">Inverted Super Cape (Wit) + Super Badge</option>
+    <option value="blauw">Blauwe Cape + Super Badge</option>
+    <option value="groen">Groene Cape + Super Badge</option>
+  </select>
+
+  <button onclick="genereerCode()">Maak mijn code</button>
+
+  <label for="output">Jouw Code:</label>
+  <textarea id="output" readonly placeholder="Klik hierboven op 'Maak mijn code'..."></textarea>
+  <button class="kopieer" onclick="kopieerCode()">Kopieer Code</button>
+
+  <div class="footer">Werkt alleen in werelden waar je zelf eigenaar bent.</div>
+</div>
+
+<script>
+  function toggleNaamVeld() {
+    const type = document.getElementById("typeCode").value;
+    document.getElementById("naamGroep").style.display = (type === "world") ? "block" : "none";
+  }
+
+  function genereerCode() {
+    const type = document.getElementById("typeCode").value;
+    const naam = document.getElementById("naam").value.trim() || "Jouwnaam";
+    const keuze = document.getElementById("capeKeuze").value;
+
+    let blok = "Yellow Carpet";
+    let icoon = "zap";
+    let kleur = "#ffcc00";
+
+    if (keuze === "youtuber") {
+      blok = "Red Carpet";
+      icoon = "youtube";
+      kleur = "#ff0000";
+    } else if (keuze === "wit") {
+      blok = "White Carpet";
+      icoon = "zap";
+      kleur = "#ffffff";
+    } else if (keuze === "blauw") {
+      blok = "Blue Carpet";
+      icoon = "zap";
+      kleur = "#3399ff";
+    } else if (keuze === "groen") {
+      blok = "Lime Carpet";
+      icoon = "zap";
+      kleur = "#00ff66";
+    }
+
+    let code = "";
+
+    if (type === "world") {
+      code = `const eigenaar = "${naam}";
+
+onPlayerJoin = (id) => {
+  if (api.getEntityName(id) !== eigenaar) return;
+
+  api.updateEntityNodeMeshAttachment(
+    id,
+    "TorsoNode",
+    "BloxdBlock",
+    { blockName: "${blok}", size: 0.5, meshOffset: [0, 0, 0] },
+    [0, 0.35, -0.3],
+    [-0.4, 3.15, 1.6]
+  );
+
+  const badge = [
+    { icon: "${icoon}", style: { color: "${kleur}" } },
+    { str: " " + eigenaar, style: { color: "#ffffff" } }
+  ];
+
+  api.setTargetedPlayerSettingForEveryone(id, "nameTagInfo", { content: badge }, true);
+  api.setTargetedPlayerSettingForEveryone(id, "lobbyLeaderboardValues", { newName: badge }, true);
+};`;
+    } else {
+      code = `let spelerNaam = api.getEntityName(myId);
+
+api.updateEntityNodeMeshAttachment(
+  myId,
+  "TorsoNode",
+  "BloxdBlock",
+  { blockName: "${blok}", size: 0.5, meshOffset: [0, 0, 0] },
+  [0, 0.35, -0.3],
+  [-0.4, 3.15, 1.6]
+);
+
+const badge = [
+  { icon: "${icoon}", style: { color: "${kleur}" } },
+  { str: " " + spelerNaam, style: { color: "#ffffff" } }
+];
+
+api.setTargetedPlayerSettingForEveryone(myId, "nameTagInfo", { content: badge }, true);
+api.setTargetedPlayerSettingForEveryone(myId, "lobbyLeaderboardValues", { newName: badge }, true);`;
+    }
+
+    document.getElementById("output").value = code;
+  }
+
+  function kopieerCode() {
+    const tekst = document.getElementById("output");
+    if (!tekst.value) return;
+    tekst.select();
+    navigator.clipboard.writeText(tekst.value);
+    alert("Code gekopieerd!");
+  }
+</script>
+
+</body>
+</html>
