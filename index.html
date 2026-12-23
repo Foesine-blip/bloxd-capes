@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bloxd.io Gratis Cape Generator</title>
+  <!-- Icoon in het browsertabblad (favicon) -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23ffcc00'/><polygon points='50,18 82,36 82,70 50,88 18,70 18,36' fill='%231e2230'/><polygon points='50,18 82,36 50,54 18,36' fill='%23ffffff' opacity='0.25'/></svg>">
   <style>
     body {
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -24,11 +26,22 @@
       max-width: 520px;
       width: 100%;
     }
+    .logo-balk {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .logo-icoon {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+    }
     h1 {
-      margin-top: 0;
+      margin: 0;
       font-size: 24px;
       color: #ffcc00;
-      text-align: center;
     }
     p.uitleg {
       font-size: 14px;
@@ -97,7 +110,16 @@
 <body>
 
 <div class="kaart">
-  <h1>Bloxd.io Cape Generator</h1>
+  <div class="logo-balk">
+    <!-- Groot icoon naast de titel -->
+    <svg class="logo-icoon" xmlns="http://w3.org" viewBox="0 0 100 100">
+      <rect width="100" height="100" rx="22" fill="#ffcc00"/>
+      <polygon points="50,18 82,36 82,70 50,88 18,70 18,36" fill="#1e2230"/>
+      <polygon points="50,18 82,36 50,54 18,36" fill="#ffffff" opacity="0.25"/>
+      <polygon points="50,54 82,36 82,70 50,88" fill="#000000" opacity="0.25"/>
+    </svg>
+    <h1>Bloxd.io Cape Generator</h1>
+  </div>
   <p class="uitleg">Kies je stijl, genereer de code en gebruik hem in je eigen Bloxd.io wereld.</p>
 
   <label for="typeCode">Waar wil je de code plakken?</label>
@@ -107,7 +129,7 @@
   </select>
 
   <div id="naamGroep">
-    <label for="naam">Jouw Bloxd.io naam (exact met hoofdletters):</label>
+    <label for="naam">Jouw Bloxd.io naam (hoofdletters maken niet uit):</label>
     <input type="text" id="naam" placeholder="Bijv. Speler123">
   </div>
 
@@ -168,7 +190,8 @@
       code = `const eigenaar = "${naam}";
 
 onPlayerJoin = (id) => {
-  if (api.getEntityName(id) !== eigenaar) return;
+  const echteNaam = api.getEntityName(id);
+  if (echteNaam.toLowerCase() !== eigenaar.toLowerCase()) return;
 
   api.updateEntityNodeMeshAttachment(
     id,
@@ -181,7 +204,7 @@ onPlayerJoin = (id) => {
 
   const badge = [
     { icon: "${icoon}", style: { color: "${kleur}" } },
-    { str: " " + eigenaar, style: { color: "#ffffff" } }
+    { str: " " + echteNaam, style: { color: "#ffffff" } }
   ];
 
   api.setTargetedPlayerSettingForEveryone(id, "nameTagInfo", { content: badge }, true);
